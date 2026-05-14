@@ -1,0 +1,15 @@
+{
+  "relay_addr": "127.0.0.1:9000",
+  "token": "eyJzZXJ2aWNlX2lkIjoiZGVtby1odHRwIiwic3ViIjoiZGVtbyIsImV4cCI6MTc3ODc0NTEyOSwibWF4X2Nvbm5lY3Rpb25zIjoxfQ.HWaQKHSZbZpgyTvJSpXpj7vqvwHG6kBhs5jfY_vo2DU",
+  "service_id": "demo-http",
+  "service_name": "Local demo HTTP",
+  "local_host": "127.0.0.1",
+  "local_port": 52215,
+  "running": true,
+  "last_error": "",
+  "started_at": "2026-05-14 14:52:23",
+  "config_path": "configs/client.gui.json",
+  "access_ready": false,
+  "local_address": "",
+  "next_step": ""
+}

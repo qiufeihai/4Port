@@ -1,0 +1,98 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Test
+        run: go test ./...
+
+      - name: Build Release Archives
+        run: |
+          chmod +x ./scripts/build-release.sh ./scripts/package-release.sh
+          ./scripts/package-release.sh \
+            linux/amd64 \
+            linux/arm64 \
+            darwin/amd64 \
+            darwin/arm64 \
+            windows/amd64
+
+      - name: Upload Workflow Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: 4port-release-archives
+          path: dist/*
+          if-no-files-found: error
+
+      - name: Publish GitHub Release Assets
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/4port-release-linux-amd64.tar.gz
+            dist/4port-release-linux-arm64.tar.gz
+            dist/4port-release-darwin-amd64.tar.gz
+            dist/4port-release-darwin-arm64.tar.gz
+            dist/4port-release-windows-amd64.tar.gz
+            dist/SHA256SUMS.txt
+
+  build-macos-desktop:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-13
+            target: darwin-amd64
+          - runner: macos-14
+            target: darwin-arm64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Build macOS Desktop Assets
+        run: |
+          chmod +x ./scripts/build-desktop.sh ./scripts/build-macos-installers.sh ./scripts/package-macos-installers.sh
+          ./scripts/package-macos-installers.sh
+
+      - name: Upload Workflow Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: 4port-macos-desktop-${{ matrix.target }}
+          path: |
+            dist/4port-desktop-${{ matrix.target }}.tar.gz
+            dist/4port-agent-desktop-${{ matrix.target }}.dmg
+            dist/4port-access-desktop-${{ matrix.target }}.dmg
+          if-no-files-found: error
+
+      - name: Publish GitHub Release Assets
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/4port-desktop-${{ matrix.target }}.tar.gz
+            dist/4port-agent-desktop-${{ matrix.target }}.dmg
+            dist/4port-access-desktop-${{ matrix.target }}.dmg

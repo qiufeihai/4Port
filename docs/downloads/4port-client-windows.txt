@@ -1,0 +1,7 @@
+4Port Windows GUI client placeholder
+
+Planned first-run flow:
+1. Double click to launch.
+2. Paste the bind code from the relay web console.
+3. The client fetches relay address and credentials automatically.
+4. Manage exposed services or connect to shared services from the GUI.

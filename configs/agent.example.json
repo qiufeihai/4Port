@@ -1,0 +1,15 @@
+{
+  "agent_id": "demo-agent",
+  "agent_secret": "dev-agent-secret",
+  "relay_addr": "127.0.0.1:9000",
+  "heartbeat_seconds": 15,
+  "services": [
+    {
+      "service_id": "demo-http",
+      "name": "Local demo HTTP service",
+      "local_host": "127.0.0.1",
+      "local_port": 18080,
+      "enabled": true
+    }
+  ]
+}
